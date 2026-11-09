@@ -1,3 +1,4 @@
+import { appPath } from './appPath.js'
 import { addDays, getCurrentMonday, normalizeTemplate } from './schedule.js'
 import { randomDogAvatarUrl } from './dogAvatars.js'
 import { supabase } from './supabase.js'
@@ -329,7 +330,7 @@ export async function deleteBonusSong(songId, playerId) {
 }
 
 export async function addBonusVote(roundId, songId, delta) {
-  const response = await fetch('/api/bonus-votes', {
+  const response = await fetch(appPath('/api/bonus-votes'), {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ roundId, songId, delta }),
   })

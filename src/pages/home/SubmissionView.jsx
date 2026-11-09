@@ -1,3 +1,4 @@
+import { appPath } from '../../lib/appPath.js'
 import { useEffect, useId, useRef, useState } from 'react'
 import SideRoster from '../../components/SideRoster.jsx'
 import SongArtwork from '../../components/SongArtwork.jsx'
@@ -22,7 +23,7 @@ function songFormValues(song) {
 // Artwork is a nice extra; a failed lookup never blocks the submission.
 async function findArtwork({ artist, title, album }) {
   try {
-    const response = await fetch('/api/song-artwork', {
+    const response = await fetch(appPath('/api/song-artwork'), {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ artist, title, album }),
@@ -57,7 +58,7 @@ export default function SubmissionView({ round, player, songs, activePlayers, si
     setLookup(null)
     setLookupError('')
     try {
-      const response = await fetch('/api/resolve-song', {
+      const response = await fetch(appPath('/api/resolve-song'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ url: lookupUrl.trim() }),

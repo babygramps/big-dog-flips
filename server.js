@@ -40,10 +40,17 @@ export async function handleRequest(req, res, { distDir = resolve(root, 'dist'),
   }
 
   try {
-    const path = decodeURIComponent((req.url || '/').split('?')[0])
+    let path = decodeURIComponent((req.url || '/').split('?')[0])
     if (!path.startsWith('/') || path.includes('\\') || path.includes('\0') || path.split('/').some(part => part.startsWith('.'))) {
       return res.status(400).json({ error: 'Invalid path.' })
     }
+    const host = (req.headers?.host || '').split(':')[0]
+    if (['GET', 'HEAD'].includes(req.method) && (path === '/game' || (path === '/' && host === 'bigdogflip.com'))) {
+      res.statusCode = 302
+      res.setHeader('Location', '/game/' + ((req.url || '').includes('?') ? '?' + req.url.split('?').slice(1).join('?') : ''))
+      return res.end()
+    }
+    if (path.startsWith('/game/')) path = path.slice(5)
     if (path === '/healthz' && ['GET', 'HEAD'].includes(req.method)) {
       return res.json({ ok: true })
     }

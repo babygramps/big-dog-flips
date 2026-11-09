@@ -1,3 +1,4 @@
+import { appPath } from './appPath.js'
 import { getCurrentMonday, getScoredRoundIds } from './schedule.js'
 import { isMissingArtworkColumn } from './songArtwork.js'
 import { supabase } from './supabase.js'
@@ -443,7 +444,7 @@ export async function fetchBonusSongs(roundId) {
 }
 
 export async function fetchBonusVotes(roundId, { signal } = {}) {
-  const response = await fetch('/api/bonus-votes', {
+  const response = await fetch(appPath('/api/bonus-votes'), {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ roundId }), signal,
   })

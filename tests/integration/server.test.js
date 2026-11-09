@@ -26,6 +26,8 @@ describe('standalone deployment server', () => {
       await writeFile(join(distDir, 'index.html'), '<html>Big Dog Flips</html>')
       await mkdir(join(distDir, 'assets'))
       await writeFile(join(distDir, 'assets', 'app.js'), 'export default 1')
+      const gamePage = await request('/game/rounds/123?tab=songs', { distDir })
+      assert.equal(gamePage.body, '<html>Big Dog Flips</html>')
       const page = await request('/rounds/123?tab=songs', { distDir })
       assert.equal(page.statusCode, 200)
       assert.equal(page.body, '<html>Big Dog Flips</html>')
@@ -69,4 +71,15 @@ describe('standalone deployment server', () => {
     }
     assert.equal((await request('/', { method: 'POST' })).statusCode, 405)
   })
+})
+
+it('serves game health and APIs and normalizes the game URL with its query', async () => {
+  assert.deepEqual(JSON.parse((await request('/game/healthz')).body), { ok: true })
+  const redirect = await request('/game?days=3')
+  assert.equal(redirect.statusCode, 302)
+  assert.equal(redirect.headers.Location, '/game/?days=3')
+  assert.equal((await request('/game/api/unknown')).statusCode, 404)
+  const apiRoutes = { '/api/example': (req, res) => res.json(req.body) }
+  const result = await request('/game/api/example', { method: 'POST', body: '{"value":2}', apiRoutes })
+  assert.deepEqual(JSON.parse(result.body), { value: 2 })
 })

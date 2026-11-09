@@ -1,3 +1,4 @@
+import { appBase } from './lib/appPath.js'
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { fetchLeagueSettings, fetchStoredPlayer } from './lib/data.js'
@@ -182,9 +183,9 @@ export default function App() {
   }
 
   // Invite routes intentionally bypass local player selection and have no navigation entry.
-  if (/^\/late-invites\/?$/.test(window.location.pathname) || window.location.pathname.startsWith('/late-submit/')) {
+  if (/^\/late-invites\/?$/.test(window.location.pathname.slice(appBase().length)) || window.location.pathname.slice(appBase().length).startsWith('/late-submit/')) {
     return <SettingsContext.Provider value={settingsContext}>
-      <BrowserRouter>
+      <BrowserRouter basename={appBase()}>
         <Suspense fallback={<RouteFallback />}>
           <Routes>
             <Route path="/late-invites" element={<LateInvitesPage />} />
@@ -209,7 +210,7 @@ export default function App() {
   return (
     <PlayerContext.Provider value={playerContext}>
       <SettingsContext.Provider value={settingsContext}>
-        <BrowserRouter>
+        <BrowserRouter basename={appBase()}>
           <Suspense fallback={<RouteFallback />}>
             <Routes>
               <Route path="/" element={<HomePage />} />

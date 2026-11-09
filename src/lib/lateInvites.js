@@ -1,3 +1,4 @@
+import { appBase } from './appPath.js'
 import { getLeagueContext } from './schedule.js'
 
 export function lateInviteStatus(invite, rounds, settings, now = new Date()) {
@@ -9,5 +10,5 @@ export function lateInviteStatus(invite, rounds, settings, now = new Date()) {
 }
 
 export function lateInviteUrl(token, origin) {
-  return new URL(`/late-submit/${encodeURIComponent(token)}`, origin).href
+  return new URL(`${appBase()}/late-submit/${encodeURIComponent(token)}`, origin).href
 }

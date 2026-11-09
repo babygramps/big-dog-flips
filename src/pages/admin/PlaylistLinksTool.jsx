@@ -1,3 +1,4 @@
+import { appPath } from '../../lib/appPath.js'
 import { useState } from 'react'
 import { playlistSyncMessage } from '../../lib/roundPlaylists.js'
 
@@ -12,7 +13,7 @@ export default function PlaylistLinksTool() {
     setWorking(true)
     setMessage('')
     try {
-      const response = await fetch('/api/round-playlists', { method: 'POST' })
+      const response = await fetch(appPath('/api/round-playlists'), { method: 'POST' })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'Could not make playlist links.')
       setMessage(playlistSyncMessage(result))
