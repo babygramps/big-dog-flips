@@ -46,7 +46,25 @@ test('public API rejects cross-site traffic and returns only supported cities',a
   assert.equal(res.code,403)
   req.headers={origin:'https://bigdogflip.com','sec-fetch-site':'same-origin'}
   const request=t.mock.method(globalThis,'fetch',async()=>Response.json({homes:[{city:'Oakland'},{city:'San Francisco'}]}))
-  assert.deepEqual((await housing(req,res)).homes,[{city:'Oakland'}])
+  assert.deepEqual((await housing(req,res)).homes,[{city:'Oakland',neighborhood:null}])
   await housing(req,res)
   assert.equal(request.mock.callCount(),1)
+})
+
+import { neighborhood } from '../../src/lib/eastbay/neighborhood.js'
+
+test('neighborhoods use the city, street number, side and suffix',()=>{
+  const locate=(name,city='Oakland')=>neighborhood({name,city})
+  assert.equal(locate('5801 College Avenue, Oakland, CA 94618'),'Rockridge')
+  assert.equal(locate('3801-3803 Martin Luther King Jr. Way'),'Longfellow')
+  assert.equal(locate('2403 Cedar St','Berkeley'),'Upper North Berkeley')
+  assert.equal(locate('2404 Cedar St','Berkeley'),'Northside')
+  assert.equal(locate('5801 College Ave','Richmond'),null)
+  assert.equal(locate('Unknown'),null)
+  assert.equal(locate('123 Unknown Lane'),null)
+})
+
+test('neighborhood sort groups nearby labels with names and puts unknowns last',()=>{
+  const homes=[{neighborhood:null},{neighborhood:'Rockridge'},{neighborhood:'Near West End'}]
+  assert.deepEqual(matches(homes,{sort:'neighborhood'}),[homes[1],homes[2],homes[0]])
 })

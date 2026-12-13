@@ -58,12 +58,12 @@
 <div id="live" hidden>
 <div class="row"><h3 id="count"></h3><select id="sortHomes" aria-label="Sort listings">
 <option value="price">Lowest price</option><option value="listed">Newest first</option>
-<option value="area">Largest first</option><option value="city">City</option></select></div>
+<option value="area">Largest first</option><option value="city">City</option><option value="neighborhood">Neighborhood</option></select></div>
 <p id="fresh" role="status"></p>
 <div id="results"></div>
 <div class="links" id="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
 </div>
-<p class="fine">RentCast multifamily listings within 19 miles of the search center, limited to the 12 cities here. Refreshed at most daily. Bedroom counts cover the whole property. Confirm the number of legal units, layout and occupancy with the listing agent.</p>
+<p class="fine">RentCast multifamily listings within 19 miles of the search center, limited to the 12 cities here. Refreshed at most daily. Bedroom counts cover the whole property. Neighborhoods are approximate. “Near” indicates proximity only. <a href="https://github.com/babygramps/big-dog-flips/tree/main/src/lib/eastbay">Map sources</a> include city maps, Census streets and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via Overture. Confirm the number of legal units, layout and occupancy with the listing agent.</p>
 <hr>
 <h3>Search other sites</h3>
 <div class="criteria"><label id="outside">Search city<select id="externalCity"></select></label><label>Property type<select id="kind">
@@ -85,6 +85,7 @@
 <label>Unit layout (optional)<input id="layout" maxlength="80" placeholder="3 bed / 2 bed"></label>
 <label>Listing link (optional)<input id="source" type="url" maxlength="2500" placeholder="https://…"></label>
 </div>
+<label>Neighborhood (optional)<input id="neighborhood" maxlength="100" placeholder="Neighborhood name"></label>
 <label>Notes (optional)<input id="notes" maxlength="350" placeholder="Occupancy, parking, repairs, open house…"></label>
 <div class="links"><button id="saveHome">Save listing</button><button type="button" id="cancel">Cancel</button></div>
 </form>

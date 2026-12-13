@@ -38,6 +38,7 @@ export function searchLinks(city, kind, beds, cap) {
 export function validListing(item) {
   if (!item || !Number.isInteger(item.price) || item.price<1 || item.price>100000000) return false
   if (!['name','layout','notes','url'].every(k=>typeof item[k]==='string') || !item.name.trim()) return false
+  if (item.neighborhood!=null && typeof item.neighborhood!=='string') return false
   if (!item.url) return true
   try {
     const url = new URL(item.url)
@@ -48,6 +49,8 @@ export function validListing(item) {
 export function matches(homes,{city,beds,cap,sort}) {
   return homes.filter(h=>(!city || h.city===city) && (!cap || h.price<=cap) &&
     (!beds || h.beds>=beds)).sort((a,b)=>{
+      if(sort==='neighborhood') return Number(!a.neighborhood)-Number(!b.neighborhood) ||
+        (a.neighborhood||'').replace(/^Near /,'').localeCompare((b.neighborhood||'').replace(/^Near /,'')) || a.price-b.price
       if(sort==='city') return a.city.localeCompare(b.city) || a.price-b.price
       if(sort==='listed' || sort==='area') return (b[sort]||0)-(a[sort]||0) || a.price-b.price
       return a.price-b.price

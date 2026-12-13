@@ -14,7 +14,7 @@ function append(parent,tag,text){
 export function setupSearch(price,money){
   let settings, maximum, editing=null, homes=[]
   const form=$('listing')
-  const fields={ name:$('homeName'), price:$('asking'), layout:$('layout'), url:$('source'), notes:$('notes') }
+  const fields={ neighborhood:$('neighborhood'), name:$('homeName'), price:$('asking'), layout:$('layout'), url:$('source'), notes:$('notes') }
   $('city').add(new Option('All 12 cities',''))
   for(const city of Object.keys(cities)){
     $('city').add(new Option(city,city))
@@ -23,7 +23,7 @@ export function setupSearch(price,money){
   $('externalCity').value='Berkeley'
   function testPrice(home){
     price(home.price)
-    $('loaded').textContent=home.name+' · '+money(home.price)
+    $('loaded').textContent=[home.name,home.neighborhood,money(home.price)].filter(Boolean).join(' · ')
     $('loaded').hidden=false
     $('testPrice').focus({preventScroll:true})
     $('testPrice').scrollIntoView({block:'start'})
@@ -31,7 +31,17 @@ export function setupSearch(price,money){
   const updateInventory=inventory(append,money,testPrice,item=>{
     homes.push(item)
     save(false)
-  },item=>homes.some(h=>h.name===item.name))
+  },item=>homes.some(h=>h.name===item.name),listings=>{
+    const byName=new Map(listings.map(h=>[h.name,h.neighborhood]))
+    let changed=false
+    for(const home of homes){
+      if(home.neighborhood==null && byName.get(home.name) && editing!==home){
+        home.neighborhood=byName.get(home.name)
+        changed=true
+      }
+    }
+    if(changed) save(false)
+  })
 
   function updateLinks(){
     const city=$('city').value, beds=Number($('beds').value)
@@ -127,6 +137,7 @@ export function setupSearch(price,money){
         title.target='_blank'
         title.rel='noreferrer'
       }
+      if(home.neighborhood) append(cells[0],'div',home.neighborhood).className='neighborhood'
       for(const note of [home.layout,home.notes]) if(note) append(cells[0],'div',note)
       cells[1].textContent=money(home.price)
       cells[2].textContent=money(m.a)

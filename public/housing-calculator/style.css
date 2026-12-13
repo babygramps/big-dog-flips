@@ -155,3 +155,5 @@ details::details-content{content-visibility:visible}
 button:disabled{opacity:.6;cursor:default}
 .external{margin-top:18px}
 #find hr{margin-top:22px;padding:0}
+#results article p.neighborhood,#homes td:first-child .neighborhood{color:var(--accent);font-weight:650;font-size:14px}
+#results article p.unknown{font-style:italic}

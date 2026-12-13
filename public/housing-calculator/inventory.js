@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id)
 const pageSize=12
 const date=stamp=>new Date(stamp).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:'UTC'})
 
-export function inventory(append,money,test,save,isSaved){
+export function inventory(append,money,test,save,isSaved,backfill){
   let data, page=0, options, settings, limit
   function draw(){
     if(!data) return
@@ -32,12 +32,13 @@ export function inventory(append,money,test,save,isSaved){
       append(heading,'b',money(h.price))
       append(heading,'span',delta?money(delta)+(m.fits?' under':' over'):'At limit').className=m.fits?'good':'bad'
       append(card,'h4',h.name)
+      append(card,'p',h.neighborhood || 'Neighborhood unavailable').className=h.neighborhood?'neighborhood':'unknown'
       const layout=[h.beds>0?h.beds+' beds':'Beds unknown',h.baths>0?h.baths+' baths':'',h.area?h.area.toLocaleString('en-US')+' ft²':''].filter(Boolean).join(' · ')
       append(card,'p',layout)
       append(card,'p',h.listed?'Listed '+date(h.listed):'Listing date unknown')
       append(card,'div','A '+money(m.a)+'  /  B '+money(m.b)+' per month').className='dues'
       append(card,'p',m.missing>1e-6?money(Math.ceil(m.missing))+' additional cash needed':money(m.used)+' upfront incl. reserves').className=m.missing>1e-6?'bad':''
-      const item={name:h.name,price:h.price,layout,url:'',notes:'RentCast · unit split unverified'}
+      const item={name:h.name,neighborhood:h.neighborhood || '',price:h.price,layout,url:'',notes:'RentCast · unit split unverified'}
       const buttons=append(card,'div','')
       const saved=isSaved(item)
       const add=append(buttons,'button',saved?'Saved ✓':'+ Save')
@@ -69,6 +70,7 @@ export function inventory(append,money,test,save,isSaved){
         return
       }
       data=result
+      backfill(data.homes)
       page=0
       draw()
       $('scan').textContent='Refresh listings'
