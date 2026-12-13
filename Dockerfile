@@ -17,6 +17,7 @@ COPY --from=build --chown=node:node /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/dist ./dist
 COPY --chown=node:node package.json server.js ./
 COPY --chown=node:node api ./api
+COPY --chown=node:node public/housing-calculator/listings.js ./public/housing-calculator/listings.js
 COPY --chown=node:node src/lib ./src/lib
 USER node
 EXPOSE 3000

@@ -1,0 +1,17 @@
+services:
+  eastbay-feed:
+    image: node:22-alpine
+    user: "${HOST_UID}:${HOST_GID}"
+    restart: unless-stopped
+    command: ["node", "/feed.mjs"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    volumes:
+      - ./feed.mjs:/feed.mjs:ro
+      - ./rentcast.key:/run/secrets/rentcast:ro
+      - ./cache:/cache
+    networks: [app-bigdog]
+networks:
+  app-bigdog:
+    external: true

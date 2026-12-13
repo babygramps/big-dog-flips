@@ -42,11 +42,6 @@
 <h2>Find homes we can afford</h2>
 <div class="criteria">
 <label>City<select id="city"></select></label>
-<label>Property type<select id="kind">
-<option value="multi">Multifamily</option><option value="duplex">Duplex keyword</option>
-<option value="ADU">ADU keyword</option><option value="two homes">Two homes keyword</option>
-<option value="triplex">Triplex keyword</option><option value="any">All homes</option>
-</select></label>
 <label>Bedrooms across units<select id="beds">
 <option value="0">Any layout</option><option value="2">1 + 1 or larger</option><option value="3">2 + 1 or larger</option>
 <option value="4">2 + 2 or larger</option><option value="5">3 + 2 or larger</option><option value="6">3 + 3 or larger</option>
@@ -59,7 +54,25 @@
 <label id="manualCap" hidden>Price in dollars<input id="dollars" type="number" min="1" max="100000000" required></label>
 </div>
 <p id="query" aria-live="polite"></p>
-<div class="links"><a id="redfin" target="_blank" rel="noreferrer">Search Redfin ↗</a><a id="zillow" target="_blank" rel="noreferrer">Search Zillow ↗</a></div>
+<button id="scan">Scan East Bay</button>
+<div id="live" hidden>
+<div class="row"><h3 id="count"></h3><select id="sortHomes" aria-label="Sort listings">
+<option value="price">Lowest price</option><option value="listed">Newest first</option>
+<option value="area">Largest first</option><option value="city">City</option></select></div>
+<p id="fresh" role="status"></p>
+<div id="results"></div>
+<div class="links" id="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
+</div>
+<p class="fine">RentCast multifamily listings within 19 miles of the search center, limited to the 12 cities here. Refreshed at most daily. Bedroom counts cover the whole property. Confirm the number of legal units, layout and occupancy with the listing agent.</p>
+<hr>
+<h3>Search other sites</h3>
+<div class="criteria"><label id="outside">Search city<select id="externalCity"></select></label><label>Property type<select id="kind">
+<option value="multi">Multifamily</option><option value="duplex">Duplex keyword</option>
+<option value="ADU">ADU keyword</option><option value="two homes">Two homes keyword</option>
+<option value="triplex">Triplex keyword</option><option value="any">All homes</option>
+</select></label>
+</div>
+<div class="links external"><a id="redfin" target="_blank" rel="noreferrer">Search Redfin ↗</a><a id="zillow" target="_blank" rel="noreferrer">Search Zillow ↗</a></div>
 <p class="fine">Searches open in a new tab. Check the filters there, especially the bedroom count for each unit. Sites may ignore filters or list only total bedrooms.</p>
 </section>
 <section class="panel hunt" id="compare">

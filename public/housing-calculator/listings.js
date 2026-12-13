@@ -44,3 +44,12 @@ export function validListing(item) {
     return url.protocol==='https:' && !url.username && !url.password
   } catch { return false }
 }
+
+export function matches(homes,{city,beds,cap,sort}) {
+  return homes.filter(h=>(!city || h.city===city) && (!cap || h.price<=cap) &&
+    (!beds || h.beds>=beds)).sort((a,b)=>{
+      if(sort==='city') return a.city.localeCompare(b.city) || a.price-b.price
+      if(sort==='listed' || sort==='area') return (b[sort]||0)-(a[sort]||0) || a.price-b.price
+      return a.price-b.price
+    })
+}

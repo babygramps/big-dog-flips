@@ -7,8 +7,11 @@ import resolveSong from './api/resolve-song.js'
 import songArtwork from './api/song-artwork.js'
 import roundPlaylists from './api/round-playlists.js'
 
+import housing from './api/housing.js'
+
 const root = dirname(fileURLToPath(import.meta.url))
 const routes = {
+  '/api/housing': housing,
   '/api/bonus-votes': bonusVotes,
   '/api/resolve-song': resolveSong,
   '/api/song-artwork': songArtwork,

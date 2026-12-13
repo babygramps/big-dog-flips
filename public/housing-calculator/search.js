@@ -1,3 +1,4 @@
+import { inventory } from './inventory.js'
 import { cities, searchLinks, validListing } from './listings.js'
 import { estimate } from './model.js'
 
@@ -14,8 +15,23 @@ export function setupSearch(price,money){
   let settings, maximum, editing=null, homes=[]
   const form=$('listing')
   const fields={ name:$('homeName'), price:$('asking'), layout:$('layout'), url:$('source'), notes:$('notes') }
-  for(const city of Object.keys(cities)) $('city').add(new Option(city,city))
-  $('city').value='Berkeley'
+  $('city').add(new Option('All 12 cities',''))
+  for(const city of Object.keys(cities)){
+    $('city').add(new Option(city,city))
+    $('externalCity').add(new Option(city,city))
+  }
+  $('externalCity').value='Berkeley'
+  function testPrice(home){
+    price(home.price)
+    $('loaded').textContent=home.name+' · '+money(home.price)
+    $('loaded').hidden=false
+    $('testPrice').focus({preventScroll:true})
+    $('testPrice').scrollIntoView({block:'start'})
+  }
+  const updateInventory=inventory(append,money,testPrice,item=>{
+    homes.push(item)
+    save(false)
+  },item=>homes.some(h=>h.name===item.name))
 
   function updateLinks(){
     const city=$('city').value, beds=Number($('beds').value)
@@ -23,14 +39,16 @@ export function setupSearch(price,money){
     $('manualCap').hidden=mode!=='custom'
     const cap=mode==='custom' ? $('dollars').valueAsNumber : Math.floor(maximum*Number(mode))
     const invalid=mode==='custom' ? !$('dollars').validity.valid : mode!=='0' && !cap
+    $('outside').hidden=!!city
+    updateInventory(settings,maximum,invalid?null:{city,beds,cap,sort:$('sortHomes').value})
     if(invalid){
       $('query').textContent='Choose a positive maximum price or select No limit.'
       for(const id of ['redfin','zillow']) $(id).removeAttribute('href')
       return
     }
-    const urls=searchLinks(city,$('kind').value,beds,cap)
+    const urls=searchLinks(city || $('externalCity').value,$('kind').value,beds,cap)
     for(const id of ['redfin','zillow']) $(id).href=urls[id]
-    $('query').textContent=[city,beds?beds+'+ bedrooms total':'Any bedroom count',cap?'Up to '+money(cap):'Any price'].join(' · ')
+    $('query').textContent=[city || 'East Bay',beds?beds+'+ bedrooms total':'Any bedroom count',cap?'Up to '+money(cap):'Any price'].join(' · ')
   }
   $('find').addEventListener('input',updateLinks)
   try {
@@ -44,11 +62,12 @@ export function setupSearch(price,money){
     editing=null
     $('addHome').hidden=false
   }
-  function save(){
+  function save(closeForm=true){
     try { localStorage.setItem(storageKey,JSON.stringify(homes)) }
     catch { $('storage').textContent='Changes could not be saved. They will be lost on reload.' }
-    close()
+    if(closeForm) close()
     compare()
+    updateLinks()
   }
   function edit(home){
     editing=home
@@ -116,13 +135,7 @@ export function setupSearch(price,money){
       cells[4].textContent=maximum===home.price?'At limit':money(Math.abs(maximum-home.price))+(m.fits?' under':' over')
       if(m.missing>1e-6) append(cells[4],'div',money(Math.ceil(m.missing))+' cash short')
       const actions=append(cells[5],'div','')
-      append(actions,'button','Test price').onclick=()=>{
-        price(home.price)
-        $('loaded').textContent=home.name+' · '+money(home.price)
-        $('loaded').hidden=false
-        $('testPrice').focus({preventScroll:true})
-        $('testPrice').scrollIntoView({block:'start'})
-      }
+      append(actions,'button','Test price').onclick=()=>testPrice(home)
       append(actions,'button','Edit').onclick=()=>edit(home)
       append(actions,'button','Remove').onclick=()=>{
         if(confirm('Remove '+home.name+' from this browser?')){

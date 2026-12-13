@@ -137,3 +137,21 @@ details::details-content{content-visibility:visible}
 .jump,#find,#listing,#addHome,#homes th:last-child,#homes td:last-child,#storage{display:none}
 #homes tr{break-inside:avoid}
 }
+#scan{background:var(--ink);color:white;display:inline-flex;padding:14px 22px}
+#scan:hover{background:var(--accent)}
+#live{margin-top:18px;scroll-margin-top:16px}
+#live .row{flex-wrap:wrap}
+#count{margin:10px 0}
+#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+#results article{border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0;overflow-wrap:anywhere}
+#results article>div:not(.dues),#pages{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+#results b{font:26px Georgia,serif;letter-spacing:-1px}
+#results span,#results a{font-size:13px}
+#results h4{margin:12px 0 6px;font-size:16px}
+#results article p{margin:4px 0;font-size:13px}
+#results article .dues{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-weight:600;font-size:14px}
+#results article button,#pages button{background:#e5eee4;margin:10px 0}
+#results article button+button{background:var(--ink);color:white}
+button:disabled{opacity:.6;cursor:default}
+.external{margin-top:18px}
+#find hr{margin-top:22px;padding:0}
