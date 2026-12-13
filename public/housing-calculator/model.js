@@ -1,6 +1,6 @@
 export const example = {
-  cashA: 200000, cashB: 180000, budgetA: 5000, budgetB: 4500,
-  split: 'budget', share: 50, rate: 6.5, years: 30, minimum: 20,
+  cashA: 200000, cashB: 200000, budgetA: 5000, budgetB: 5000,
+  split: 'equal', share: 50, rate: 6.5, years: 30, minimum: 20,
   closing: 2, work: 15000, reserve: 25000,
   tax: 1.25, insurance: 300, upkeep: 600, other: 0, cushion: 400,
   highRate: 7.5, highTax: 1.6, offer: 1350000
