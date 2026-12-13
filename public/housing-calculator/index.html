@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Common Ground · Duplex affordability calculator</title>
+<link rel="stylesheet" href="/housing-calculator/style.css">
+<header><nav>
+<div class="brand"><svg width="41" height="34" viewBox="0 0 41 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M2 30V14L14 3l12 11v16H2Zm13 0V14L27 3l12 11v16H15Z"/></svg>Common Ground</div>
+<button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 9"/></svg>Reset</button>
+<button id="print"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6Z"/></svg>Print<span> summary</span></button>
+</nav></header>
+<main>
+<section class="hero">
+<img src="/housing-calculator/duplex.svg" alt="">
+<div class="intro">
+<small>Duplex affordability calculator</small>
+<h1>How much can we buy?</h1>
+<strong id="max" aria-live="polite"></strong>
+<div id="limit"></div>
+</div>
+</section>
+<div class="stats" id="stats"></div>
+<div class="columns">
+<section class="panel">
+<h2>Your two households</h2>
+<p>Enter each couple’s upfront cash and all-in monthly budget.</p>
+<div id="couples"></div>
+<div id="allocation"></div>
+<div id="settings"></div>
+</section>
+<section class="panel">
+<h2>Test a purchase price</h2>
+<div class="price"><label>$<input aria-label="Purchase price" id="offer" inputmode="numeric"></label><button id="useMax">Use max ↗</button></div>
+<input type="range" id="slider" min="0" aria-label="Adjust purchase price">
+<div id="status" role="status"></div>
+<div id="summary"></div>
+</section>
+</div>
+<section class="panel stress"><h2>What if rates or taxes rise?</h2>
+<p>Compare your buying limit with the monthly cost at your test price.</p>
+<div id="stressInputs" class="fields"></div><div id="cases"></div>
+</section>
+<details class="panel"><summary>How the estimate works</summary>
+<p>We set aside closing costs, initial repairs and the opening reserve, then put the remaining cash toward the purchase up to its full price. We search for the highest whole-dollar price that meets the minimum down payment and both monthly budgets.</p>
+<p>Monthly costs include fixed-rate principal and interest, tax on the purchase price, insurance, upkeep, other expenses and your cushion. Add any mortgage insurance, HOA dues and shared utilities to other expenses. Each couple occupies one unit. We assume no rental income.</p>
+<p>Upfront costs use each couple’s share of pooled cash. The monthly split applies to all recurring costs. Neither split determines legal ownership. First-year amounts include money set aside for reserves. Figures are rounded for display.</p>
+<p>This is a planning estimate. Lender approval depends on your finances and loan terms. Confirm taxes, insurance and fees for the actual property. <a href="https://www.consumerfinance.gov/ask-cfpb/what-costs-come-with-taking-out-a-mortgage-en-153/">CFPB guide to mortgage costs ↗</a></p>
+</details>
+<footer>Starts with example figures. Your entries stay on this page and clear on reload.</footer>
+</main>
+<script type="module" src="/housing-calculator/app.js"></script>
+</html>

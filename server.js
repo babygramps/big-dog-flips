@@ -75,6 +75,7 @@ export async function handleRequest(req, res, { distDir = resolve(root, 'dist'),
       res.setHeader('Allow', 'GET, HEAD')
       return res.status(405).json({ error: 'Use GET or HEAD.' })
     }
+    if (path === '/housing-calculator') path += '/'
     let file = resolve(distDir, `.${path}`)
     if (!file.startsWith(`${resolve(distDir)}${sep}`) && file !== resolve(distDir)) {
       return res.status(400).json({ error: 'Invalid path.' })

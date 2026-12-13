@@ -83,3 +83,14 @@ it('serves game health and APIs and normalizes the game URL with its query', asy
   const result = await request('/game/api/example', { method: 'POST', body: '{"value":2}', apiRoutes })
   assert.deepEqual(JSON.parse(result.body), { value: 2 })
 })
+
+it('serves the duplex calculator independently of the game', async () => {
+  const distDir = join(process.cwd(), 'public')
+  for (const path of ['/housing-calculator', '/housing-calculator/']) {
+    const page = await request(path, { distDir })
+    assert.match(page.body, /Common Ground/)
+    assert.match(page.headers['Content-Type'], /text\/html/)
+  }
+  const model = await request('/housing-calculator/model.js', { distDir })
+  assert.match(model.headers['Content-Type'], /javascript/)
+})
