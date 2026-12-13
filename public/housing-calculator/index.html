@@ -17,6 +17,7 @@
 <h1>How much can we buy?</h1>
 <strong id="max" aria-live="polite"></strong>
 <div id="limit"></div>
+<a class="jump" href="#find">Find homes we can afford ↓</a>
 </div>
 </section>
 <div class="stats" id="stats"></div>
@@ -29,13 +30,53 @@
 <div id="settings"></div>
 </section>
 <section class="panel">
-<h2>Test a purchase price</h2>
+<h2 id="testPrice" tabindex="-1">Test a purchase price</h2><div id="loaded" hidden></div>
 <div class="price"><label>$<input aria-label="Purchase price" id="offer" inputmode="numeric"></label><button id="useMax">Use max ↗</button></div>
 <input type="range" id="slider" min="0" aria-label="Adjust purchase price">
 <div id="status" role="status"></div>
 <div id="summary"></div>
 </section>
 </div>
+<section class="panel hunt" id="find">
+<small>East Bay listings</small>
+<h2>Find homes we can afford</h2>
+<div class="criteria">
+<label>City<select id="city"></select></label>
+<label>Property type<select id="kind">
+<option value="multi">Multifamily</option><option value="duplex">Duplex keyword</option>
+<option value="ADU">ADU keyword</option><option value="two homes">Two homes keyword</option>
+<option value="triplex">Triplex keyword</option><option value="any">All homes</option>
+</select></label>
+<label>Bedrooms across units<select id="beds">
+<option value="0">Any layout</option><option value="2">1 + 1 or larger</option><option value="3">2 + 1 or larger</option>
+<option value="4">2 + 2 or larger</option><option value="5">3 + 2 or larger</option><option value="6">3 + 3 or larger</option>
+<option value="7">4 + 3 or larger</option><option value="8">4 + 4 or larger</option>
+</select></label>
+<label>Maximum price<select id="cap">
+<option value="1">My budget</option><option value="1.05">Budget + 5%</option>
+<option value="1.1">Budget + 10%</option><option value="custom">Custom price</option>
+<option value="0">No limit</option></select></label>
+<label id="manualCap" hidden>Price in dollars<input id="dollars" type="number" min="1" max="100000000" required></label>
+</div>
+<p id="query" aria-live="polite"></p>
+<div class="links"><a id="redfin" target="_blank" rel="noreferrer">Search Redfin ↗</a><a id="zillow" target="_blank" rel="noreferrer">Search Zillow ↗</a></div>
+<p class="fine">Searches open in a new tab. Check the filters there, especially the bedroom count for each unit. Sites may ignore filters or list only total bedrooms.</p>
+</section>
+<section class="panel hunt" id="compare">
+<div class="row"><h2>Compare homes</h2><button id="addHome">+ Add listing</button></div>
+<p id="storage">Saved in this browser only. Costs update with the calculator above.</p>
+<form id="listing" hidden>
+<div class="fields">
+<label>Address or nickname<input id="homeName" required maxlength="120" placeholder="Street address, city"></label>
+<label>Asking price ($)<input id="asking" required inputmode="numeric" placeholder="1,350,000"></label>
+<label>Unit layout (optional)<input id="layout" maxlength="80" placeholder="3 bed / 2 bed"></label>
+<label>Listing link (optional)<input id="source" type="url" maxlength="2500" placeholder="https://…"></label>
+</div>
+<label>Notes (optional)<input id="notes" maxlength="350" placeholder="Occupancy, parking, repairs, open house…"></label>
+<div class="links"><button id="saveHome">Save listing</button><button type="button" id="cancel">Cancel</button></div>
+</form>
+<div id="homes" aria-live="polite"></div>
+</section>
 <section class="panel stress"><h2>What if rates or taxes rise?</h2>
 <p>Compare your buying limit with the monthly cost at your test price.</p>
 <div id="stressInputs" class="fields"></div><div id="cases"></div>
@@ -46,7 +87,7 @@
 <p>Upfront costs use each couple’s share of pooled cash. The monthly split applies to all recurring costs. Neither split determines legal ownership. First-year amounts include money set aside for reserves. Figures are rounded for display.</p>
 <p>This is a planning estimate. Lender approval depends on your finances and loan terms. Confirm taxes, insurance and fees for the actual property. <a href="https://www.consumerfinance.gov/ask-cfpb/what-costs-come-with-taking-out-a-mortgage-en-153/">CFPB guide to mortgage costs ↗</a></p>
 </details>
-<footer>Starts with example figures. Your entries stay on this page and clear on reload.</footer>
+<footer>Starts with example figures. Calculator inputs reset on reload. Saved listings stay in this browser.</footer>
 </main>
 <script type="module" src="/housing-calculator/app.js"></script>
 </html>

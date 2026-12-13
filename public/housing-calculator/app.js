@@ -1,3 +1,4 @@
+import { setupSearch } from './search.js'
 import { example, estimate, ceiling } from './model.js'
 
 const $ = id => document.getElementById(id)
@@ -39,7 +40,9 @@ window.onbeforeprint = ()=>{
 }
 window.onafterprint = ()=>printState?.forEach(el=>el.open=false)
 
+const updateSearch = setupSearch(price, money)
 function reset(){
+  $('loaded').hidden = true
   x = {...example}
   inputs.forEach(format)
   $('split').value = x.split
@@ -53,13 +56,14 @@ for(const el of inputs){
       && raw !== '' && Number(raw) <= +el.dataset.cap && Number(raw) >= (el.id==='years'?1:0)
     el.setCustomValidity(valid?'':'Enter '+(el.id==='years'?1:0)+' to '+number(el.dataset.cap)+(el.inputMode==='decimal'?' (up to 4 decimals).':' in whole numbers.'))
     if(!valid){ el.reportValidity(); return }
+    if (el.id==='offer') $('loaded').hidden=true
     x[el.id] = Number(raw)
     render()
   }
   el.onblur = ()=>{el.setCustomValidity('');format(el)}
 }
 $('split').onchange = e=>{ x.split=e.target.value;render() }
-function price(v){ x.offer=v;format($('offer'));render() }
+function price(v){ $('loaded').hidden=true; x.offer=v;format($('offer'));render() }
 $('slider').oninput = e=>price(+e.target.value)
 $('useMax').onclick = ()=>price(max)
 $('print').onclick = ()=>window.print()
@@ -67,6 +71,7 @@ $('reset').onclick = ()=>{if(confirm('Restore all example figures?'))reset()}
 
 function render(){
   max = ceiling(x)
+  updateSearch(x,max)
   const next = estimate(x,max+1)
   const m = estimate(x,x.offer)
   const limit = next.missing > 1e-6 ? 'Upfront cash' :

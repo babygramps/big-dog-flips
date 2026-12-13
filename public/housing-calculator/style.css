@@ -94,3 +94,46 @@ body{background:white;zoom:.75}button,#slider,.hero img,footer{display:none}
 .columns{grid-template-columns:1fr 1fr}.panel{padding:14px}.stress{break-inside:avoid}
 details::details-content{content-visibility:visible}
 }
+[hidden]{display:none!important}
+.jump,.links a,#addHome,#saveHome{display:inline-block;background:var(--ink);color:white;border-radius:10px;font:600 14px system-ui;padding:13px 18px;text-decoration:none}
+.jump{margin-top:20px}
+.hunt{margin-top:24px}
+.hunt h2{margin:5px 0 12px}
+.hunt .row{margin:0}
+.criteria{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.hunt select,.hunt input{display:block;width:100%;margin:6px 0 0;padding:11px;border:1px solid #cdd8d0;border-radius:9px;background:white;font-size:16px;color:var(--ink);font-weight:500}
+.hunt input:focus{outline:2px solid var(--accent)}
+#query,#loaded{font-weight:600;color:var(--accent);margin:16px 0}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.links a+a{background:#e5eee4;color:var(--ink)}
+.jump:hover,.links a:hover,#saveHome:hover,#addHome:hover{background:var(--accent);color:white}
+.links a:not([href]){opacity:.5;pointer-events:none}
+.fine{font-size:13px;margin:14px 0 0}
+.empty,#listing{background:var(--paper);padding:20px;border-radius:12px;margin:12px 0 0}
+#listing>label{margin:14px 0}
+#loaded,#homes td:first-child{overflow-wrap:anywhere}
+#homes td:first-child{max-width:260px}
+#homes td:first-child div,#homes td:nth-child(5) div{font-size:13px;margin-top:4px}
+#homes td:last-child div{display:flex;justify-content:flex-end}
+#homes button{padding:8px;font-size:13px}
+#homes button:first-child{background:#e5eee4}
+#homes button:last-child{color:#9c4928}
+#testPrice,#find{scroll-margin-top:18px}
+@media screen and (max-width:940px){
+#homes table,#homes tbody,#homes tr,#homes td{display:block}
+#homes thead{display:none}
+#homes td{border:none;padding:5px 0;font-size:14px}
+#homes td:first-child{text-align:left;max-width:none;font-size:17px}
+#homes td:not(:first-child,:last-child):before{content:attr(data-label);float:left;color:var(--muted)}
+#homes tr{padding:12px 0;border-top:1px solid var(--line)}
+#homes td:last-child div{justify-content:start;gap:10px}
+}
+@media(max-width:600px){
+#listing .fields{grid-template-columns:1fr}
+#addHome,.links a{font-size:13px;padding:12px;white-space:nowrap}
+#compare .row{flex-wrap:wrap;margin-bottom:10px}
+}
+@media print{
+.jump,#find,#listing,#addHome,#homes th:last-child,#homes td:last-child,#storage{display:none}
+#homes tr{break-inside:avoid}
+}
