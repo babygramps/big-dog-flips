@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Common Ground · East Bay field guide</title>
-<link rel="stylesheet" href="/housing-calculator/style.css">
+<link rel="stylesheet" href="/housing-calculator/style.css?v=street-map">
 <header><nav><div class="brand"><svg width="39" height="34" viewBox="0 0 41 34" fill="none" stroke="#aed5b3" stroke-width="3" stroke-linejoin="round"><path d="M2 30V14L14 3l12 11v16H2Zm13 0V14L27 3l12 11v16H15Z"/></svg>Common Ground</div><small id="stamp">RentCast</small><button id="edit" aria-controls="planner" aria-expanded="true">Hide model ↑</button><button id="jump">Listings ↓</button></nav></header>
 <div id="planner"></div>
 <main id="main" class="closed">
@@ -27,7 +27,7 @@
 <select id="kind" aria-label="Property type"><option value="multi">Multifamily</option><option value="duplex">Duplex</option><option value="ADU">ADU</option><option value="two homes">Two homes</option><option value="triplex">Triplex</option><option value="any">All homes</option></select>
 <div class="links"><a id="external-redfin" target="_blank" rel="noreferrer">Redfin ↗</a><a id="external-zillow" target="_blank" rel="noreferrer">Zillow ↗</a></div>
 <p>Check the price and bedroom filters on each site.</p></details>
-<footer>RentCast · Within 19 miles of the search center across 12 East Bay cities. Listing status can change. Neighborhoods and pins are approximate. Aerials from <a target="_blank" rel="noreferrer" href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer">USGS The National Map</a>. <a target="_blank" rel="noreferrer" href="https://github.com/babygramps/big-dog-flips/tree/main/src/lib/eastbay">Neighborhood sources</a> include © OpenStreetMap contributors. </footer>
+<footer>RentCast · Within 19 miles of the search center across 12 East Bay cities. Listing status can change. Neighborhoods and pins are approximate. When listing coordinates are missing, pins use Census street ranges. Aerials from <a target="_blank" rel="noreferrer" href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer">USGS The National Map</a>. <a target="_blank" rel="noreferrer" href="https://github.com/babygramps/big-dog-flips/tree/main/src/lib/eastbay">Neighborhood sources</a> include © OpenStreetMap contributors. </footer>
 </section>
 <article id="detail" hidden>
 <div class="hero"><img id="image" alt="USGS aerial view of the area"><div class="pin"></div><span class="tag">Aerial · approximate location</span><button id="close" aria-label="Close preview">×</button><a target="_blank" rel="noreferrer" class="counter" id="counter">Street View ↗</a><span class="credit">USGS · The National Map</span></div>
@@ -255,5 +255,5 @@ header{background:var(--paper)}nav{height:56px}#testPrice{scroll-margin-top:115p
 <footer>Saved homes and their notes stay in this browser. Financial inputs and test offers reset on reload.</footer>
 </main>
 </template>
-<script type="module" src="/housing-calculator/app.js"></script>
+<script type="module" src="/housing-calculator/app.js?v=street-map"></script>
 </html>

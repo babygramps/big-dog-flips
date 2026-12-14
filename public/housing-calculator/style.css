@@ -141,6 +141,8 @@ body>header{position:sticky;top:0;z-index:10}
 .extra select{max-width:100%}
 .extra input{display:block;border:1px solid var(--line);border-radius:6px;width:100%;padding:8px;margin:4px 0 9px}
 .extra form,.extra p{margin-top:12px}
-.hero.missing{height:155px;background:var(--light) url('/housing-calculator/duplex.svg') no-repeat bottom center;background-size:contain}
-.missing img,.missing .pin,.missing .credit,.missing .tag,.missing.thumb:after{display:none}
+.hero.missing{height:155px;background:var(--light)}
+.hero.missing img,.thumb.missing img{object-fit:contain;padding:8px}
+.hero.missing::after{content:'Aerial unavailable';position:absolute;bottom:8px;left:12px;color:var(--ink);background:#fffef9ed;border-radius:10px;font-size:12px;padding:4px 9px}
+.missing .pin,.missing .credit,.missing .tag,.missing.thumb:after{display:none}
 #storage{color:#ab492b}

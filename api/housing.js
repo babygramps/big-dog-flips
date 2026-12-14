@@ -1,3 +1,4 @@
+import { locate } from '../src/lib/eastbay/location.js'
 import { neighborhood } from '../src/lib/eastbay/neighborhood.js'
 import { cities } from '../public/housing-calculator/listings.js'
 
@@ -8,7 +9,7 @@ async function snapshot(){
   const response=await fetch('http://eastbay-feed:3100/inventory',{signal:AbortSignal.timeout(21000)})
   if(!response.ok) throw Error('Unavailable')
   const data=await response.json()
-  inventory={...data,homes:data.homes.filter(h=>Object.hasOwn(cities,h.city)).map(h=>({...h,neighborhood:neighborhood(h)}))}
+  inventory={...data,homes:data.homes.filter(h=>Object.hasOwn(cities,h.city)).map(h=>({...locate(h),neighborhood:neighborhood(h)}))}
   expires=Date.now()+300000
   return inventory
 }

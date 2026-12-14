@@ -186,6 +186,7 @@ function picture(){
  const h=current
  $('image').parentElement.classList.toggle('missing',!h.image)
  $('image').src=cover(h)
+ $('image').parentElement.querySelector('.tag').textContent=h.approximate?'Aerial · estimated street location':'Aerial · approximate location'
  $('counter').hidden=!h.image
  $('original').hidden=!h.url
  if(h.url)$('original').href=h.url
@@ -525,7 +526,7 @@ $('cards').addEventListener('error',e=>{
    e.target.src='/housing-calculator/duplex.svg'
  }
 },true)
-$('image').onerror=()=>{ $('image').parentElement.classList.add('missing');$('image').removeAttribute('src') }
+$('image').onerror=()=>{ if($('image').src.endsWith('duplex.svg'))return; $('image').parentElement.classList.add('missing');$('image').removeAttribute('src') }
 $('retry').onclick=()=>location.reload()
 $('addForm').onsubmit=e=>{
  e.preventDefault()

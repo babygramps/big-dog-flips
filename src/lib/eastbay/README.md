@@ -22,3 +22,15 @@ via Overture Maps divisions 2026-11-18.0, available under the
 It pairs Census segments in Alameda, Albany, Concord and Walnut Creek ZIP codes
 with the nearest same-city neighborhood or macrohood point within 850 m.
 These labels always start with “Near”.
+
+## Aerial image locations
+
+When RentCast coordinates are unavailable, location.js estimates a point on the
+street using ZIP code, normalized street, house number, and parity. This is an
+approximation for browsing, not a parcel location. Ambiguous matches are omitted.
+
+To regenerate blocks.json.gz, place the Census TIGER/Line 2025 ADDRFEAT zip
+archives for counties 06001 and 06013 in a clean directory and run
+build-blocks.py there with Python 3 and pyshp installed. Copy the resulting
+gzip file here. It stores street numbers and endpoints from public Census
+records. No RentCast feed export or API key is needed.

@@ -69,3 +69,27 @@ test('neighborhood sort groups nearby labels with names and puts unknowns last',
   const homes=[{neighborhood:null},{neighborhood:'Rockridge'},{neighborhood:'Near West End'}]
   assert.deepEqual(matches(homes,{sort:'neighborhood'}),[homes[1],homes[2],homes[0]])
 })
+
+import { locate } from '../../src/lib/eastbay/location.js'
+
+test('street lookup covers missing coordinates without replacing supplied points',()=>{
+  const home={name:'2916 Newbury St, Berkeley, CA 94703'}
+  const point=locate(home)
+  assert.equal(point.approximate,true)
+  assert.ok(Math.abs(point.lat-37.855803)<.0015)
+  assert.ok(Math.abs(point.lng+122.267765)<.0015)
+  const exact={...home,lat:37.855803,lng:-122.267765}
+  assert.deepEqual(locate(exact),exact)
+  assert.equal(locate({name:'Unmapped, CA 94703'}).lat,undefined)
+  assert.equal(locate({name:'2916 Newbury St'}).lat,undefined)
+})
+
+
+test('map aliases retain the original listing address',()=>{
+  for(const name of ['1002-1004 36th St, Oakland, CA 94607','1448 E 23rd Ave, Oakland, CA 94606']){
+    const mapped=locate({name})
+    assert.equal(mapped.name,name)
+    assert.equal(mapped.approximate,true)
+    assert.ok(Number.isFinite(mapped.lat)&&Number.isFinite(mapped.lng))
+  }
+})
