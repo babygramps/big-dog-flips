@@ -5,11 +5,12 @@ import { matches } from '../../public/housing-calculator/listings.js'
 import housing from '../../api/housing.js'
 
 const listing={formattedAddress:'Example St',city:'Oakland',state:'CA',price:900000,
+  latitude:37.8,longitude:-122.2,yearBuilt:1910,lotSize:4000,mlsNumber:'123',
   status:'Active',propertyType:'Multi-Family',listingAgent:{name:'Private'},bedrooms:4}
 
 test('the feed discards non-active homes, duplicate addresses and agent data',()=>{
   const data=normalize([listing,listing,{...listing,status:'Inactive',formattedAddress:'Sold St'}],1)
-  assert.deepEqual(data.homes,[{name:'Example St',city:'Oakland',price:900000,beds:4,baths:null,listed:null,area:null}])
+  assert.deepEqual(data.homes,[{name:'Example St',city:'Oakland',price:900000,beds:4,baths:null,lat:37.8,lng:-122.2,year:1910,lot:4000,mls:'123',listed:null,area:null}])
 })
 test('concurrent refreshes and service restarts share one daily request',async()=>{
   let state={}, now=1000, calls=0

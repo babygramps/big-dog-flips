@@ -1,12 +1,217 @@
 <!doctype html>
-<html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Common Ground · Duplex affordability calculator</title>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Common Ground · East Bay field guide</title>
 <link rel="stylesheet" href="/housing-calculator/style.css">
-<header><nav>
-<div class="brand"><svg width="41" height="34" viewBox="0 0 41 34" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M2 30V14L14 3l12 11v16H2Zm13 0V14L27 3l12 11v16H15Z"/></svg>Common Ground</div>
-<button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 9"/></svg>Reset</button>
+<header><nav><div class="brand"><svg width="39" height="34" viewBox="0 0 41 34" fill="none" stroke="#aed5b3" stroke-width="3" stroke-linejoin="round"><path d="M2 30V14L14 3l12 11v16H2Zm13 0V14L27 3l12 11v16H15Z"/></svg>Common Ground</div><small id="stamp">RentCast</small><button id="edit" aria-controls="planner" aria-expanded="true">Hide model ↑</button><button id="jump">Listings ↓</button></nav></header>
+<div id="planner"></div>
+<main id="main" class="closed">
+<section>
+<div class="kicker" id="count">Loading East Bay listings…</div>
+<h1>East Bay homes</h1>
+<p id="budget"></p>
+<p id="fresh" role="status"></p><button hidden id="retry">Try again</button><p id="storage"></p>
+<div class="filters"><select id="city" aria-label="Select city"><option value="">All East Bay cities</option></select><select id="bed" aria-label="Bedrooms"><option value="0">Any beds</option><option value="2">2+ beds</option><option value="4">4+ beds</option><option value="5">5+ beds</option><option value="6">6+ beds</option></select></div><div class="tools"><button id="all">All homes</button><button id="fits">In budget</button><button id="tested" hidden>Test price</button><button id="stars">Saved</button></div><div class="sortline"><label for="sort">Sort by</label><select id="sort"></select><button id="direction" hidden></button></div>
+<p style="margin:7px 0 12px;font-size:12px">Test price filters by asking price. In budget follows your calculated maximum. Selecting a home keeps your filter.</p><div id="cards"></div>
+<details class="extra"><summary>Add or update a saved home</summary>
+<form id="addForm">
+<label>Address or nickname<input required name="name" maxlength="120"></label>
+<label>Asking price ($)<input required name="price" type="number" min="1" max="100000000"></label>
+<label>Unit layout<input name="layout" maxlength="80"></label>
+<label>Neighborhood<input name="neighborhood" maxlength="100"></label>
+<label>Listing URL<input name="url" type="url" maxlength="2500"></label>
+<label>Notes<input name="notes" maxlength="500"></label>
+<button class="primary" disabled>Save home</button>
+<p id="manualMessage" role="status"></p></form></details>
+<details class="extra"><summary>Search Redfin &amp; Zillow</summary>
+<select id="outsideCity" aria-label="Search city"></select>
+<select id="kind" aria-label="Property type"><option value="multi">Multifamily</option><option value="duplex">Duplex</option><option value="ADU">ADU</option><option value="two homes">Two homes</option><option value="triplex">Triplex</option><option value="any">All homes</option></select>
+<div class="links"><a id="external-redfin" target="_blank" rel="noreferrer">Redfin ↗</a><a id="external-zillow" target="_blank" rel="noreferrer">Zillow ↗</a></div>
+<p>Check the price and bedroom filters on each site.</p></details>
+<footer>RentCast · Within 19 miles of the search center across 12 East Bay cities. Listing status can change. Neighborhoods and pins are approximate. Aerials from <a target="_blank" rel="noreferrer" href="https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer">USGS The National Map</a>. <a target="_blank" rel="noreferrer" href="https://github.com/babygramps/big-dog-flips/tree/main/src/lib/eastbay">Neighborhood sources</a> include © OpenStreetMap contributors. </footer>
+</section>
+<article id="detail" hidden>
+<div class="hero"><img id="image" alt="USGS aerial view of the area"><div class="pin"></div><span class="tag">Aerial · approximate location</span><button id="close" aria-label="Close preview">×</button><a target="_blank" rel="noreferrer" class="counter" id="counter">Street View ↗</a><span class="credit">USGS · The National Map</span></div>
+<div class="content">
+<div class="title"><div><div class="kicker" id="where"></div><h2 id="name"></h2><p id="features"></p></div><div class="right"><p>Asking price</p><div id="ask" class="price"></div></div></div>
+<div class="stats" id="stats"></div>
+<button id="modelHome" style="margin-top:12px;background:#edf3eb;width:100%">Edit costs &amp; stress test this home ↑</button><div id="tabs"></div><div id="view"></div>
+<div class="links"><button class="primary" id="save"></button><button id="redfin">Redfin ↗</button><button id="zillow">Zillow ↗</button></div>
+<a id="original" hidden target="_blank" rel="noreferrer">Saved listing ↗</a><p class="hint" id="hint"></p>
+</div>
+<div class="controls"><button id="prev">← Previous</button><span id="position"></span><button id="next">Next →</button></div>
+</article></main>
+
+<template id="calculator">
+<style>*{box-sizing:border-box}
+:host{--ink:#173e36;--line:#dce2db;--muted:#546b62;--paper:#f8f8f2;--accent:#226955}
+:host{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 "Avenir Next",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+nav,main{width:min(1100px,92%);margin:auto}
+header{border-bottom:1px solid var(--line)}
+nav,.brand,button,.row,.price,.stats,.pair,summary{display:flex;align-items:center}
+nav{height:78px;gap:17px}
+.brand{margin-right:auto;font:bold 26px Georgia,serif;letter-spacing:-1.2px;gap:10px}
+button,select,input{font:inherit;color:inherit}
+button,select,summary,input[type=range]{cursor:pointer}
+button,select{border:0;background:none;font-weight:600;font-size:14px;padding:10px;gap:7px;border-radius:9px}
+button:hover,select{background:#e9eee7}
+button svg{width:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#print{background:var(--ink);color:white;padding:11px 17px}
+#print span{margin-left:-3px}
+#print:hover{background:var(--accent)}
+.hero{position:relative;padding:49px 0 37px}
+.hero img{position:absolute;bottom:0;right:0;width:54%;max-height:100%;object-fit:contain;object-position:bottom right}
+.intro{position:relative;width:48%}
+small{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent)}
+h1,h2,#max,.price label,.pair strong{font-family:Georgia,"Times New Roman",serif;font-weight:400;letter-spacing:-.045em}
+h1{font-size:clamp(29px,3.3vw,42px);margin:15px 0 0;line-height:1.12}
+#max{display:block;font-size:clamp(54px,7.4vw,92px);line-height:1.14;letter-spacing:-.065em;margin:3px 0 10px;color:var(--accent);overflow-wrap:anywhere}
+#limit,p,footer,#shares,sub,.pair span,em{color:var(--muted);font-size:14px}
+.stats{background:#e5eee4;border-radius:16px;padding:20px 0;margin-bottom:25px;color:var(--muted);font-size:13px}
+.stats div{width:25%;padding-left:4%;border-left:1px solid #c6d6ca}
+.stats div:first-child{border:0}
+.stats b{display:block;font-size:23px;color:var(--ink);letter-spacing:-.7px;font-weight:600}
+.columns{display:grid;grid-template-columns:1fr 1.08fr;gap:24px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:19px;padding:30px;min-width:0;box-shadow:0 3px 8px #20382104}
+h2{font-size:30px;line-height:1.2;margin:0}
+p{margin:7px 0 18px}
+h3{font-size:17px;margin:22px 0 12px;font-weight:600}
+i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px}
+.A{background:#278375}.B{background:#df865b}
+.fields,.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+label{font-size:13px;color:var(--muted);display:block}
+.field{display:flex;align-items:center;gap:6px;border:1px solid #cdd8d0;border-radius:9px;padding:11px 13px;font-size:17px;margin-top:5px}
+.field:focus-within{box-shadow:0 0 0 2px #72ac95}
+input{border:0;outline:0;width:100%;min-width:0;background:none;color:var(--ink);font-weight:550;padding:0}
+input:invalid{color:#a93e18}
+.row,summary,.price{justify-content:space-between;gap:6px}
+.row{margin:9px 0;font-size:14px}
+.row b{font-weight:600}
+#allocation{margin-top:24px;border-top:1px solid var(--line);padding-top:7px}
+#shares{white-space:pre-wrap}
+details,hr{border:0;border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+summary{list-style:none;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';font:21px system-ui;margin-left:6px}
+details[open]>summary:after{content:'−'}
+summary em{margin-left:auto;font-style:normal;font-weight:400}
+details .fields{margin:14px 0}
+.price{margin:16px 0 8px}
+.price label{display:flex;font-size:clamp(32px,3.5vw,44px);color:var(--ink);min-width:0}
+.price input{font-weight:400;letter-spacing:inherit}
+.price input:focus{box-shadow:inset 0 -2px var(--accent)}
+#useMax{white-space:nowrap;color:var(--accent);border:1px solid var(--line)}
+#slider{appearance:none;height:7px;background:linear-gradient(to right,var(--accent) var(--fill),#e3eae3 var(--fill));border-radius:10px;margin:10px 0 19px;accent-color:var(--accent)}
+#slider::-webkit-slider-thumb{appearance:none;background:white;width:21px;height:21px;border:5px solid var(--accent);border-radius:50%;box-shadow:0 1px 5px #143d3630}
+#slider:focus-visible{outline:2px solid #76ac93;outline-offset:7px}
+#status{font-weight:600;font-size:14px}.good{color:var(--accent)}.bad{color:#ab441c}
+.pair{margin:22px 0}
+.pair>div{background:#edf5ef;border-radius:13px;padding:16px;font-weight:600;font-size:14px}
+.pair>div+div{background:#fcf0e6}
+.pair strong{display:block;font-size:30px;overflow-wrap:anywhere}
+sub,.pair span{font:400 13px system-ui;vertical-align:baseline;letter-spacing:0}
+h3.row{font-size:18px}
+.bar{display:flex;gap:1px;height:12px;border-radius:8px;overflow:hidden;margin:14px 0 18px}
+.stress{margin-top:24px}
+#stressInputs{max-width:440px}
+table{width:100%;text-align:right;border-collapse:collapse;margin-top:20px}
+td,th{padding:12px 7px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}
+tbody tr:first-child{background:#edf5ef;font-weight:600}
+a{color:var(--accent)}
+footer{text-align:center;padding:25px 0 45px}
+@media(max-width:920px){.panel{padding:21px}.columns{gap:14px}.pair>div{padding:12px}.pair strong{font-size:25px}}
+@media(max-width:760px){
+nav{height:65px;gap:4px}.brand{font-size:20px;gap:5px}.brand svg{width:30px}
+#print span,#reset svg{display:none}#print,button{padding:8px;font-size:13px}
+.hero{padding:30px 0 0;text-align:center}.intro{width:100%}.hero img{position:static;width:min(100%,420px);display:block;margin:10px auto 0}.hero{display:flex;flex-direction:column-reverse}
+#max{font-size:clamp(43px,13vw,68px)}small{font-size:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;row-gap:14px;margin-bottom:15px}
+.stats div{width:auto;padding-left:14%}.stats div:nth-child(3){border:0}.stats b{font-size:19px}
+.columns{grid-template-columns:100%}.field{padding:10px 8px}.panel{padding:19px}
+h2{font-size:26px}.stress{overflow:auto}td,th{font-size:12px;padding:10px 3px}
+.pair strong{font-size:23px}#shares{font-size:13px}
+}
+@media print{
+:host{background:white;zoom:.75}button,#slider,.hero img,footer{display:none}
+.intro{width:auto}.hero{padding:10px 0}#max{font-size:55px}
+.columns{grid-template-columns:1fr 1fr}.panel{padding:14px}.stress{break-inside:avoid}
+details::details-content{content-visibility:visible}
+}
+[hidden]{display:none!important}
+.jump,.links a,#addHome,#saveHome{display:inline-block;background:var(--ink);color:white;border-radius:10px;font:600 14px system-ui;padding:13px 18px;text-decoration:none}
+.jump{margin-top:20px}
+.hunt{margin-top:24px}
+.hunt h2{margin:5px 0 12px}
+.hunt .row{margin:0}
+.criteria{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.hunt select,.hunt input{display:block;width:100%;margin:6px 0 0;padding:11px;border:1px solid #cdd8d0;border-radius:9px;background:white;font-size:16px;color:var(--ink);font-weight:500}
+.hunt input:focus{outline:2px solid var(--accent)}
+#query,#loaded{font-weight:600;color:var(--accent);margin:16px 0}
+.links{display:flex;gap:10px;flex-wrap:wrap}
+.links a+a{background:#e5eee4;color:var(--ink)}
+.jump:hover,.links a:hover,#saveHome:hover,#addHome:hover{background:var(--accent);color:white}
+.links a:not([href]){opacity:.5;pointer-events:none}
+.fine{font-size:13px;margin:14px 0 0}
+.empty,#listing{background:var(--paper);padding:20px;border-radius:12px;margin:12px 0 0}
+#listing>label{margin:14px 0}
+#loaded,#homes td:first-child{overflow-wrap:anywhere}
+#homes td:first-child{max-width:260px}
+#homes td:first-child div,#homes td:nth-child(5) div{font-size:13px;margin-top:4px}
+#homes td:last-child div{display:flex;justify-content:flex-end}
+#homes button{padding:8px;font-size:13px}
+#homes button:first-child{background:#e5eee4}
+#homes button:last-child{color:#9c4928}
+#testPrice,#find{scroll-margin-top:18px}
+@media screen and (max-width:940px){
+#homes table,#homes tbody,#homes tr,#homes td{display:block}
+#homes thead{display:none}
+#homes td{border:none;padding:5px 0;font-size:14px}
+#homes td:first-child{text-align:left;max-width:none;font-size:17px}
+#homes td:not(:first-child,:last-child):before{content:attr(data-label);float:left;color:var(--muted)}
+#homes tr{padding:12px 0;border-top:1px solid var(--line)}
+#homes td:last-child div{justify-content:start;gap:10px}
+}
+@media(max-width:600px){
+#listing .fields{grid-template-columns:1fr}
+#addHome,.links a{font-size:13px;padding:12px;white-space:nowrap}
+#compare .row{flex-wrap:wrap;margin-bottom:10px}
+}
+@media print{
+.jump,#find,#listing,#addHome,#homes th:last-child,#homes td:last-child,#storage{display:none}
+#homes tr{break-inside:avoid}
+}
+#scan{background:var(--ink);color:white;display:inline-flex;padding:14px 22px}
+#scan:hover{background:var(--accent)}
+#live{margin-top:18px;scroll-margin-top:16px}
+#live .row{flex-wrap:wrap}
+#count{margin:10px 0}
+#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+#results article{border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0;overflow-wrap:anywhere}
+#results article>div:not(.dues),#pages{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px}
+#results b{font:26px Georgia,serif;letter-spacing:-1px}
+#results span,#results a{font-size:13px}
+#results h4{margin:12px 0 6px;font-size:16px}
+#results article p{margin:4px 0;font-size:13px}
+#results article .dues{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-weight:600;font-size:14px}
+#results article button,#pages button{background:#e5eee4;margin:10px 0}
+#results article button+button{background:var(--ink);color:white}
+button:disabled{opacity:.6;cursor:default}
+.external{margin-top:18px}
+#find hr{margin-top:22px;padding:0}
+#results article p.neighborhood,#homes td:first-child .neighborhood{color:var(--accent);font-weight:650;font-size:14px}
+#results article p.unknown{font-style:italic}
+
+:host{display:block;min-height:0}
+header{background:var(--paper)}nav{height:56px}#testPrice{scroll-margin-top:115px}
+#listingName{font-size:15px;font-weight:600;margin:12px 0 5px}
+#asking,#bookmark{display:inline-flex;color:var(--accent);padding:7px 9px;background:#edf3eb;margin-right:6px}
+#compare{overflow:auto}#compare button{text-align:left;text-decoration:underline;padding:0}
+#return{color:var(--accent)}
+@media(max-width:630px){.brand{font-size:0;gap:0}nav{gap:4px}#return{margin-right:auto}.hero img{display:none}.hero{padding-bottom:18px}}
+@media print{header{position:static}#asking,#bookmark,#return,#browse{display:none}#compare button{display:block}}
+</style><header><nav>
+<strong style="margin-right:auto">Financial model</strong><button id="reset"><svg viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 9"/></svg>Reset</button>
 <button id="print"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 17H3V9h18v8h-3M6 14h12v7H6Z"/></svg>Print<span> summary</span></button>
 </nav></header>
 <main>
@@ -17,7 +222,7 @@
 <h1>How much can we buy?</h1>
 <strong id="max" aria-live="polite"></strong>
 <div id="limit"></div>
-<a class="jump" href="#find">Find homes we can afford ↓</a>
+<button class="jump" id="browse">Browse listings →</button>
 </div>
 </section>
 <div class="stats" id="stats"></div>
@@ -30,78 +235,25 @@
 <div id="settings"></div>
 </section>
 <section class="panel">
-<h2 id="testPrice" tabindex="-1">Test a purchase price</h2><div id="loaded" hidden></div>
+<h2 id="testPrice" tabindex="-1">Test a purchase price</h2><p>Enter a price or move the slider to filter homes. Use max follows your budget.</p><div id="listingName"></div><div id="loaded" hidden></div><button id="asking">Use asking price</button><button id="bookmark"></button>
 <div class="price"><label>$<input aria-label="Purchase price" id="offer" inputmode="numeric"></label><button id="useMax">Use max ↗</button></div>
 <input type="range" id="slider" min="0" aria-label="Adjust purchase price">
-<div id="status" role="status"></div>
+<p id="filterStatus" role="status" style="font-weight:600;color:var(--accent);margin:0 0 8px"></p><div id="status" role="status"></div>
 <div id="summary"></div>
 </section>
 </div>
-<section class="panel hunt" id="find">
-<small>East Bay listings</small>
-<h2>Find homes we can afford</h2>
-<div class="criteria">
-<label>City<select id="city"></select></label>
-<label>Bedrooms across units<select id="beds">
-<option value="0">Any layout</option><option value="2">1 + 1 or larger</option><option value="3">2 + 1 or larger</option>
-<option value="4">2 + 2 or larger</option><option value="5">3 + 2 or larger</option><option value="6">3 + 3 or larger</option>
-<option value="7">4 + 3 or larger</option><option value="8">4 + 4 or larger</option>
-</select></label>
-<label>Maximum price<select id="cap">
-<option value="1">My budget</option><option value="1.05">Budget + 5%</option>
-<option value="1.1">Budget + 10%</option><option value="custom">Custom price</option>
-<option value="0">No limit</option></select></label>
-<label id="manualCap" hidden>Price in dollars<input id="dollars" type="number" min="1" max="100000000" required></label>
-</div>
-<p id="query" aria-live="polite"></p>
-<button id="scan">Scan East Bay</button>
-<div id="live" hidden>
-<div class="row"><h3 id="count"></h3><select id="sortHomes" aria-label="Sort listings">
-<option value="price">Lowest price</option><option value="listed">Newest first</option>
-<option value="area">Largest first</option><option value="city">City</option><option value="neighborhood">Neighborhood</option></select></div>
-<p id="fresh" role="status"></p>
-<div id="results"></div>
-<div class="links" id="pages"><button id="prev">← Previous</button><span id="page"></span><button id="next">Next →</button></div>
-</div>
-<p class="fine">RentCast multifamily listings within 19 miles of the search center, limited to the 12 cities here. Refreshed at most daily. Bedroom counts cover the whole property. Neighborhoods are approximate. “Near” indicates proximity only. <a href="https://github.com/babygramps/big-dog-flips/tree/main/src/lib/eastbay">Map sources</a> include city maps, Census streets and © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> via Overture. Confirm the number of legal units, layout and occupancy with the listing agent.</p>
-<hr>
-<h3>Search other sites</h3>
-<div class="criteria"><label id="outside">Search city<select id="externalCity"></select></label><label>Property type<select id="kind">
-<option value="multi">Multifamily</option><option value="duplex">Duplex keyword</option>
-<option value="ADU">ADU keyword</option><option value="two homes">Two homes keyword</option>
-<option value="triplex">Triplex keyword</option><option value="any">All homes</option>
-</select></label>
-</div>
-<div class="links external"><a id="redfin" target="_blank" rel="noreferrer">Search Redfin ↗</a><a id="zillow" target="_blank" rel="noreferrer">Search Zillow ↗</a></div>
-<p class="fine">Searches open in a new tab. Check the filters there, especially the bedroom count for each unit. Sites may ignore filters or list only total bedrooms.</p>
-</section>
-<section class="panel hunt" id="compare">
-<div class="row"><h2>Compare homes</h2><button id="addHome">+ Add listing</button></div>
-<p id="storage">Saved in this browser only. Costs update with the calculator above.</p>
-<form id="listing" hidden>
-<div class="fields">
-<label>Address or nickname<input id="homeName" required maxlength="120" placeholder="Street address, city"></label>
-<label>Asking price ($)<input id="asking" required inputmode="numeric" placeholder="1,350,000"></label>
-<label>Unit layout (optional)<input id="layout" maxlength="80" placeholder="3 bed / 2 bed"></label>
-<label>Listing link (optional)<input id="source" type="url" maxlength="2500" placeholder="https://…"></label>
-</div>
-<label>Neighborhood (optional)<input id="neighborhood" maxlength="100" placeholder="Neighborhood name"></label>
-<label>Notes (optional)<input id="notes" maxlength="350" placeholder="Occupancy, parking, repairs, open house…"></label>
-<div class="links"><button id="saveHome">Save listing</button><button type="button" id="cancel">Cancel</button></div>
-</form>
-<div id="homes" aria-live="polite"></div>
-</section>
 <section class="panel stress"><h2>What if rates or taxes rise?</h2>
 <p>Compare your buying limit with the monthly cost at your test price.</p>
 <div id="stressInputs" class="fields"></div><div id="cases"></div>
 </section>
-<details class="panel"><summary>How the estimate works</summary>
+<section class="panel stress"><h2>Compare saved homes</h2><p>Each row uses your test offer and the same financial assumptions.</p><div id="compare"></div></section><details class="panel"><summary>How the estimate works</summary>
 <p>We set aside closing costs, initial repairs and the opening reserve, then put the remaining cash toward the purchase up to its full price. We search for the highest whole-dollar price that meets the minimum down payment and both monthly budgets.</p>
 <p>Monthly costs include fixed-rate principal and interest, tax on the purchase price, insurance, upkeep, other expenses and your cushion. Add any mortgage insurance, HOA dues and shared utilities to other expenses. Each couple occupies one unit. We assume no rental income.</p>
 <p>Upfront costs use each couple’s share of pooled cash. The monthly split applies to all recurring costs. Neither split determines legal ownership. First-year amounts include money set aside for reserves. Figures are rounded for display.</p>
-<p>This is a planning estimate. Lender approval depends on your finances and loan terms. Confirm taxes, insurance and fees for the actual property. <a href="https://www.consumerfinance.gov/ask-cfpb/what-costs-come-with-taking-out-a-mortgage-en-153/">CFPB guide to mortgage costs ↗</a></p>
+<p>This is a planning estimate. Lender approval depends on your finances and loan terms. Confirm taxes, insurance and fees for the actual property. <a target="_blank" rel="noreferrer" href="https://www.consumerfinance.gov/ask-cfpb/what-costs-come-with-taking-out-a-mortgage-en-153/">CFPB guide to mortgage costs ↗</a></p>
 </details>
-<footer>Starts with example figures. Calculator inputs reset on reload. Saved listings stay in this browser.</footer>
+<footer>Saved homes and their notes stay in this browser. Financial inputs and test offers reset on reload.</footer>
 </main>
+</template>
 <script type="module" src="/housing-calculator/app.js"></script>
 </html>

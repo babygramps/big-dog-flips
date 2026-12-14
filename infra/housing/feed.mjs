@@ -16,6 +16,10 @@ export function normalize(rows, now) {
     if (!name) continue
     listings.set(name,{
       name, city:r.city, price:r.price, beds:numeric(r.bedrooms), baths:numeric(r.bathrooms),
+      lat:Number.isFinite(r.latitude)?r.latitude:null,
+      lng:Number.isFinite(r.longitude)?r.longitude:null,
+      year:numeric(r.yearBuilt), lot:numeric(r.lotSize),
+      mls:typeof r.mlsNumber==='string'?r.mlsNumber:null,
       area:numeric(r.squareFootage), listed:Date.parse(r.listedDate) || null
     })
   }

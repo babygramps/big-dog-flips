@@ -56,3 +56,24 @@ export function matches(homes,{city,beds,cap,sort}) {
       return a.price-b.price
     })
 }
+
+// A manual cap can be above the model's affordable price. A zero ceiling
+// means no affordable listings, even though "Any price" is allowed elsewhere.
+export function listingGroups(data,city,beds,limit,testCap) {
+  const candidates=data.filter(h=>(!city||h.city===city)&&(!beds||h.beds>=beds))
+  const homes=candidates.filter(h=>!h.offMarket)
+  return {
+    homes,
+    saved:candidates.filter(h=>h.saved),
+    affordable:homes.filter(h=>h.price<=limit),
+    tested:testCap===null?[]:homes.filter(h=>h.price<=testCap)
+  }
+}
+
+export function aerial(h) {
+  if (!Number.isFinite(h.lat)||!Number.isFinite(h.lng)||Math.abs(h.lat)>85||Math.abs(h.lng)>180) return ''
+  const x=h.lng*20037508.34/180
+  const y=Math.asinh(Math.tan(h.lat*Math.PI/180))*6378137
+  const params=new URLSearchParams({bbox:[x-440,y-209,x+440,y+209].join(','),bboxSR:'3857',imageSR:'3857',format:'jpg',size:'900,428',f:'image'})
+  return 'https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/export?'+params
+}
